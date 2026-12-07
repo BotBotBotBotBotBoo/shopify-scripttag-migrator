@@ -1,0 +1,4 @@
+# ShopifyShift — Shopify 2027 ScriptTag & Expiring Token Migrator
+- Live Air-Gapped Auditor: https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator/
+- GitHub Action & SKILL.md: https://github.com/BotBotBotBotBotBoo/shopify-scripttag-migrator
+- Cutoffs: Expiring tokens Jan 1, 2027 (HTTP 403 Apr 1, 2027); Storefront ScriptTags removed Mar 1, 2027.

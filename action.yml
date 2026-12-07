@@ -1,0 +1,39 @@
+name: "ShopifyShift 2027 ScriptTag & Expiring Token Auditor"
+description: "Air-gapped CI audit for Shopify's Mar 1, 2027 ScriptTag removal and Jan 1 / Apr 1, 2027 expiring OAuth access token cutoffs."
+author: "ShiftOps"
+branding:
+  icon: "shopping-bag"
+  color: "green"
+inputs:
+  path:
+    description: "Directory or saved storefront HTML file to audit"
+    required: false
+    default: "."
+  fail-on-found:
+    description: "Fail the workflow if legacy ScriptTags or non-expiring token risks exist"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator"
+runs:
+  using: "composite"
+  steps:
+    - name: Run air-gapped Shopify 2027 ScriptTag & Token Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-found }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-found"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_shopify_2027.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          --checkout-79 "https://buy.polar.sh/polar_cl_RUHy7VmQWAGBTbIoWA6vmXcXmKelLxjWtYrIS3IcItL" \
+          --checkout-299 "https://buy.polar.sh/polar_cl_LFaSbMfBQVSahgfPS71JJpMgfJ9JEajqJAR7N4Q0Y22" \
+          $FLAG

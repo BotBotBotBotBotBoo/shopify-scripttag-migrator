@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none';">
+  <title>ShopifyShift — Air-Gapped 2027 ScriptTag &amp; Expiring Token Migration Auditor</title>
+  <meta name="description" content="Air-gapped Shopify 2027 ScriptTag (Mar 1, 2027) & Expiring Token (Jan 1 / Apr 1, 2027) auditor. Parses storefront asyncLoad HTML and generates App Embed & Web Pixel scaffolds offline.">
+  <link rel="canonical" href="https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShopifyShift \u2014 2027 ScriptTag & Expiring Token Auditor","applicationCategory":"DeveloperApplication","operatingSystem":"Web (Air-Gapped), Linux, macOS, Windows","url":"https://botbotbotbotbotboo.github.io/shopify-scripttag-migrator/","description":"Air-gapped scanner and GitHub Action for Shopify's Jan 1, 2027 expiring token and Mar 1, 2027 ScriptTag removal cutoffs. Classifies asyncLoad scripts into Theme App Embeds vs Web Pixels offline.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <style>
+    :root { --bg:#081018; --card:#101c28; --line:#1f3447; --txt:#e6f0f8; --muted:#93adc2; --accent:#22c55e; --blue:#38bdf8; --warn:#f59e0b; --danger:#f43f5e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.55; }
+    .wrap { max-width:1060px; margin:0 auto; padding:32px 20px 64px; }
+    .pill { display:inline-block; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:#0c291c; color:#86efac; border:1px solid #166534; margin-bottom:10px; }
+    h1 { margin:0 0 10px; font-size:32px; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:0 0 24px; font-size:16px; max-width:800px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:22px; }
+    .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .stat .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .stat .val { font-size:24px; font-weight:800; margin-top:4px; }
+    .danger { color:var(--danger); }
+    .warn { color:var(--warn); }
+    .ok { color:var(--accent); }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
+    h2 { margin:0 0 12px; font-size:19px; }
+    textarea { width:100%; min-height:180px; background:#060c13; color:#d9f99d; border:1px solid #264056; border-radius:10px; padding:12px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; resize:vertical; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+    button, .btn { display:inline-block; background:var(--accent); color:#041a0d; border:none; border-radius:9px; padding:10px 16px; font-weight:700; font-size:14px; cursor:pointer; text-decoration:none; }
+    .btn-blue { background:var(--blue); color:#04111f; }
+    .btn-ghost { background:#162738; color:#cbd5e1; border:1px solid #2a465f; }
+    pre { background:#050b11; border:1px solid #1b3042; border-radius:10px; padding:14px; overflow:auto; font-size:12.5px; color:#cbd5e1; margin:10px 0 0; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13.5px; }
+    th, td { text-align:left; padding:8px 10px; border-bottom:1px solid #1b3042; }
+    th { color:var(--muted); font-weight:600; }
+    .cta-box { border:1px solid #166534; background:linear-gradient(180deg,#0c241b,#0e1b28); }
+    .foot { margin-top:28px; color:var(--muted); font-size:12.5px; border-top:1px solid #1b3042; padding-top:14px; }
+    code { color:#7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="pill">AIR-GAPPED (CSP: default-src 'none') &bull; ZERO STORE DATA UPLOAD</span>
+    <h1>ShopifyShift — 2027 ScriptTag &amp; Expiring Token Auditor</h1>
+    <p class="sub">Paste your Shopify storefront View-Source HTML (<code>asyncLoad</code>) or App code locally in browser memory. Instantly identifies every <code>ScriptTag</code> stopping on <strong>March 1, 2027</strong>, classifies <strong>Theme App Embed vs Web Pixel</strong>, and flags non-expiring OAuth tokens ahead of <strong>January 1 / April 1, 2027</strong>.</p>
+
+    <div class="grid">
+      <div class="stat"><div class="lbl">Expiring Tokens Deadline</div><div class="val danger" id="d-tok">--</div></div>
+      <div class="stat"><div class="lbl">ScriptTags Stop Injecting</div><div class="val warn" id="d-st">--</div></div>
+      <div class="stat"><div class="lbl">Non-Expiring Token 403</div><div class="val warn" id="d-403">--</div></div>
+      <div class="stat"><div class="lbl">Network Uploads</div><div class="val ok">0 bytes</div></div>
+    </div>
+
+    <div class="card">
+      <h2>1. Air-Gapped Storefront HTML (<code>asyncLoad</code>) &amp; App Code Scanner</h2>
+      <textarea id="src-input" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="btn-audit" type="button">Audit &amp; Preview Extension Scaffold</button>
+        <button id="btn-sample" class="btn-ghost" type="button">Load Sample Storefront + App Code</button>
+        <button id="btn-copy" class="btn-ghost" type="button">Copy Liquid App Embed Preview</button>
+      </div>
+      <div id="audit-summary" style="margin-top:14px; color:#cbd5e1;"></div>
+      <div id="audit-tables"></div>
+      <pre id="scaffold-preview"></pre>
+    </div>
+
+    <div class="card cta-box" id="pro-cli-details">
+      <h2>2. Automated App Embed + Web Pixel + Token Scaffolder (Pro CLI)</h2>
+      <p style="color:#cbd5e1; margin-top:0;">Migrating a Shopify app or auditing 20+ client stores after Cyber Monday? The <strong>ShopifyShift Pro Migration CLI</strong> (zero-dependency Python 3 stdlib, instant ZIP download) parses storefront HTML and generates complete <code>shopify.extension.toml</code>, <code>blocks/app-embed.liquid</code>, Customer-Privacy-compliant <strong>Web Pixel Extension</strong> (<code>src/index.js</code>), GraphQL <code>scriptTagDelete</code> cleanup queries, and 2027 <code>refresh_token</code> rotation helpers.</p>
+      <div class="row">
+        <a id="cta-pro-79" class="btn" href="#pro-cli-details" target="_blank" rel="noopener">Get ShopifyShift Pro CLI ($79)</a>
+        <a id="cta-agency-299" class="btn btn-blue" href="#pro-cli-details" target="_blank" rel="noopener">Get Shopify Agency Multi-Store Pack ($299)</a>
+        <a id="cta-gh" class="btn btn-ghost" href="https://github.com/BotBotBotBotBotBoo/shopify-scripttag-migrator" target="_blank" rel="noopener">Free GitHub Action &amp; Agent SKILL.md</a>
+      </div>
+    </div>
+
+    <div class="foot">
+      <div><strong>ShopifyShift by ShiftOps</strong> — Air-gapped e-commerce &amp; DevOps migration suite. Zero cookies, zero telemetry. Not affiliated with Shopify Inc.</div>
+    </div>
+  </div>
+
+  <script>
+    window.SHOPIFYSHIFT_CONFIG = {
+      PRO_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_RUHy7VmQWAGBTbIoWA6vmXcXmKelLxjWtYrIS3IcItL",
+      AGENCY_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_LFaSbMfBQVSahgfPS71JJpMgfJ9JEajqJAR7N4Q0Y22",
+      GITHUB_REPO_URL: "https://github.com/BotBotBotBotBotBoo/shopify-scripttag-migrator"
+    };
+
+    (function () {
+      function daysLeft(iso) {
+        const now = new Date();
+        const utc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+        const p = iso.split("-").map(Number);
+        return Math.ceil((Date.UTC(p[0], p[1] - 1, p[2]) - utc) / 86400000);
+      }
+      function fmt(d) { return d < 0 ? "PASSED" : d + " days"; }
+
+      document.getElementById("d-tok").textContent = fmt(daysLeft("2027-01-01"));
+      document.getElementById("d-st").textContent = fmt(daysLeft("2027-03-01"));
+      document.getElementById("d-403").textContent = fmt(daysLeft("2027-04-01"));
+
+      const b79 = document.getElementById("cta-pro-79");
+      const b299 = document.getElementById("cta-agency-299");
+      const bGh = document.getElementById("cta-gh");
+      if (window.SHOPIFYSHIFT_CONFIG.GITHUB_REPO_URL) bGh.href = window.SHOPIFYSHIFT_CONFIG.GITHUB_REPO_URL;
+      if (window.SHOPIFYSHIFT_CONFIG.PRO_CHECKOUT_URL) {
+        b79.href = window.SHOPIFYSHIFT_CONFIG.PRO_CHECKOUT_URL;
+      } else {
+        b79.removeAttribute("target");
+        b79.textContent = "ShopifyShift Pro CLI ($79) — Spec";
+      }
+      if (window.SHOPIFYSHIFT_CONFIG.AGENCY_CHECKOUT_URL) {
+        b299.href = window.SHOPIFYSHIFT_CONFIG.AGENCY_CHECKOUT_URL;
+      } else {
+        b299.removeAttribute("target");
+        b299.textContent = "Shopify Agency Pack ($299) — Spec";
+      }
+
+      const SAMPLE = [
+        "<!-- Paste Shopify Storefront View-Source HTML or App Code -->",
+        "<script>function asyncLoad() {",
+        '  var urls = ["https:\\/\\/cdn.reviews-app.invalid\\/badge.js?shop=demo.myshopify.com",',
+        '              "https:\\/\\/static.ads-pixel.invalid\\/analytics-track.js"];',
+        "}<\/script>",
+        "// Legacy app code snippet:",
+        "const MUTATION = `mutation { scriptTagCreate(input: { src: $src }) { scriptTag { id } } }`;",
+        "await fetch(`https://${shop}/admin/oauth/access_token`, { method: 'POST', body });"
+      ].join("\n");
+
+      const ANALYTICS_HINTS = ["analytics", "pixel", "gtag", "facebook", "fbevents", "tiktok", "klaviyo", "hotjar", "clarity", "segment", "track", "conversion"];
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function runAudit() {
+        const text = document.getElementById("src-input").value || "";
+        const tags = [];
+        const seen = {};
+        const blockRe = /function\s+asyncLoad\s*\(\s*\)\s*\{[\s\S]*?var\s+urls\s*=\s*\[([\s\S]*?)\]/g;
+        let bm;
+        while ((bm = blockRe.exec(text)) !== null) {
+          const urlRe = /["'](https?:\\?\/\\?\/[^"']+|\\?\/\\?\/[^"']+)["']/g;
+          let um;
+          while ((um = urlRe.exec(bm[1])) !== null) {
+            let u = um[1].replace(/\\\//g, "/");
+            if (u.indexOf("//") === 0) u = "https:" + u;
+            if (seen[u]) continue;
+            seen[u] = true;
+            const low = u.toLowerCase();
+            const isPixel = ANALYTICS_HINTS.some(function (h) { return low.indexOf(h) !== -1; });
+            tags.push({ url: u, target: isPixel ? "WEB_PIXEL_EXTENSION" : "THEME_APP_EMBED" });
+          }
+        }
+
+        const codeHits = [];
+        const hasRefresh = /\brefresh_token\b|\bexpiring\s*[:=]\s*['"]?(?:1|true)/.test(text);
+        const rules = [
+          { id: "SHOPIFY_GQL_SCRIPTTAG_CREATE", re: /\bscriptTagCreate\b/, cutoff: "2026-10-01 / 2027-03-01", fix: "Theme App Embed or Web Pixel" },
+          { id: "SHOPIFY_GQL_SCRIPTTAG_UPDATE", re: /\bscriptTagUpdate\b/, cutoff: "2026-10-01 / 2027-03-01", fix: "Theme App Embed or Web Pixel" },
+          { id: "SHOPIFY_REST_SCRIPTTAGS", re: /\/script_tags(?:\/\d+)?\.json\b/, cutoff: "2026-10-01 / 2027-03-01", fix: "Remove POST/PUT; migrate to Extension" },
+          { id: "SHOPIFY_NON_EXPIRING_TOKEN", re: /\/admin\/oauth\/access_token|offline_access_token/, cutoff: "2027-01-01 / 2027-04-01 (403)", fix: "Use expiring=1 + refresh_token rotation" }
+        ];
+        text.split(/\r?\n/).forEach(function (line, i) {
+          rules.forEach(function (r) {
+            if (r.id === "SHOPIFY_NON_EXPIRING_TOKEN" && hasRefresh) return;
+            if (r.re.test(line)) {
+              codeHits.push({ line: i + 1, id: r.id, cutoff: r.cutoff, fix: r.fix });
+            }
+          });
+        });
+
+        document.getElementById("audit-summary").innerHTML =
+          "<strong>Found:</strong> <span class='danger'>" + tags.length + " active storefront ScriptTag(s)</span> &bull; " +
+          "<span class='warn'>" + codeHits.length + " legacy API / OAuth token risk(s)</span>";
+
+        let htmlOut = "";
+        if (tags.length) {
+          htmlOut += "<table><thead><tr><th>Active ScriptTag URL (asyncLoad)</th><th>Required 2027 Replacement</th></tr></thead><tbody>";
+          tags.forEach(function (t) {
+            htmlOut += "<tr><td><code>" + esc(t.url) + "</code></td><td><strong>" + esc(t.target) + "</strong></td></tr>";
+          });
+          htmlOut += "</tbody></table>";
+        }
+        if (codeHits.length) {
+          htmlOut += "<table><thead><tr><th>Line</th><th>Rule</th><th>Cutoff</th><th>Migration</th></tr></thead><tbody>";
+          codeHits.forEach(function (h) {
+            htmlOut += "<tr><td>" + h.line + "</td><td><code>" + esc(h.id) + "</code></td><td>" + esc(h.cutoff) + "</td><td>" + esc(h.fix) + "</td></tr>";
+          });
+          htmlOut += "</tbody></table>";
+        }
+        document.getElementById("audit-tables").innerHTML = htmlOut;
+
+        const firstEmbed = tags.find(function (t) { return t.target === "THEME_APP_EMBED"; });
+        const sampleSrc = firstEmbed ? firstEmbed.url : "https://cdn.your-app.invalid/widget.js";
+        document.getElementById("scaffold-preview").textContent = [
+          "{%- comment -%} Preview: extensions/app-embed/blocks/app-embed.liquid {%- endcomment -%}",
+          "{%- if block.settings.enabled -%}",
+          '  <script src="{{ block.settings.script_url | escape }}" defer><\/script>',
+          "{%- endif -%}",
+          "{% schema %}",
+          '{ "name": "Migrated App Embed", "target": "body", "settings": [',
+          '  { "type": "checkbox", "id": "enabled", "label": "Enable Embed", "default": true },',
+          '  { "type": "text", "id": "script_url", "label": "Script URL", "default": "' + sampleSrc + '" }',
+          "] }",
+          "{% endschema %}"
+        ].join("\n");
+      }
+
+      document.getElementById("btn-audit").addEventListener("click", runAudit);
+      document.getElementById("btn-sample").addEventListener("click", function () {
+        document.getElementById("src-input").value = SAMPLE;
+        runAudit();
+      });
+      document.getElementById("btn-copy").addEventListener("click", function () {
+        const t = document.getElementById("scaffold-preview").textContent || "";
+        if (navigator.clipboard && t) navigator.clipboard.writeText(t);
+      });
+
+      document.getElementById("src-input").value = SAMPLE;
+      runAudit();
+    })();
+  </script>
+</body>
+</html>
